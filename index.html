@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bunny's Dreamweaver Lounge 🐰🎹</title>
+  <link rel="stylesheet" href="style.css">
+
+  <!-- Three.js r128 — 3D scene, bunny, bar, particles -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+  <!-- Tone.js 14.7.77 — piano synthesis, audio output -->
+  <script src="https://cdn.jsdelivr.net/npm/tone@14.7.77/build/Tone.js"></script>
+</head>
+<body>
+
+<!-- ===================== START SCREEN ===================== -->
+<div id="start-screen">
+  <div class="start-glass">
+
+    <div class="bunny-art">
+      <svg viewBox="0 0 120 130" width="100" height="110">
+        <!-- Bunny ears -->
+        <ellipse cx="42" cy="28" rx="10" ry="26" fill="#ffb3d9" stroke="#cc7799" stroke-width="1.5"/>
+        <ellipse cx="78" cy="28" rx="10" ry="26" fill="#ffb3d9" stroke="#cc7799" stroke-width="1.5"/>
+        <ellipse cx="42" cy="29" rx="6" ry="21" fill="#ffd6ea"/>
+        <ellipse cx="78" cy="29" rx="6" ry="21" fill="#ffd6ea"/>
+        <!-- Bunny head -->
+        <circle cx="60" cy="72" r="34" fill="#ffb3d9" stroke="#cc7799" stroke-width="1.5"/>
+        <!-- Eyes -->
+        <circle cx="48" cy="68" r="7" fill="#1a0a2e"/>
+        <circle cx="72" cy="68" r="7" fill="#1a0a2e"/>
+        <circle cx="50" cy="66" r="2.5" fill="white"/>
+        <circle cx="74" cy="66" r="2.5" fill="white"/>
+        <!-- Cheeks -->
+        <ellipse cx="38" cy="78" rx="9" ry="6" fill="#ff80aa" opacity="0.45"/>
+        <ellipse cx="82" cy="78" rx="9" ry="6" fill="#ff80aa" opacity="0.45"/>
+        <!-- Nose / mouth -->
+        <ellipse cx="60" cy="80" rx="3.5" ry="2.5" fill="#cc5577"/>
+        <path d="M56 83 Q60 87 64 83" stroke="#cc5577" stroke-width="1.5" fill="none"/>
+        <!-- Musical notes -->
+        <text x="4" y="50" font-size="16" fill="#d080ff" opacity="0.7">♪</text>
+        <text x="100" y="60" font-size="16" fill="#80c0ff" opacity="0.7">♫</text>
+      </svg>
+    </div>
+
+    <h1>Bunny's Dreamweaver Lounge</h1>
+    <p class="tagline">Play piano. Heal souls. Dream deeper.</p>
+
+    <div class="mood-hints">
+      <div class="mood-hint"><span class="hint-icon">🌸</span> Major scales → blooming petals &amp; golden light</div>
+      <div class="mood-hint"><span class="hint-icon">🌧️</span> Minor / blues → neon rain &amp; melancholy fog</div>
+      <div class="mood-hint"><span class="hint-icon">✨</span> Fast arpeggios → dream sparkles &amp; swirling energy</div>
+      <div class="mood-hint"><span class="hint-icon">🌀</span> Dissonant chaos → Dalí-esque melting furniture</div>
+    </div>
+
+    <div class="start-buttons">
+      <button id="btn-connect-midi" class="btn-primary" onclick="connectMIDI()">
+        🎹 Connect MIDI Piano
+      </button>
+      <button id="btn-virtual-keyboard" class="btn-secondary" onclick="useVirtualKeyboard()">
+        ⌨️ Use Virtual Keyboard
+      </button>
+    </div>
+
+    <div id="midi-status" class="midi-status"></div>
+    <p class="browser-note">⚠️ MIDI requires Chrome or Edge</p>
+    <p id="saved-shards-display" class="saved-shards"></p>
+  </div>
+</div>
+<!-- ==================== END START SCREEN ==================== -->
+
+
+<!-- ==================== GAME CONTAINER ==================== -->
+<div id="game-container" style="display:none">
+
+  <!-- Three.js renders here -->
+  <canvas id="game-canvas"></canvas>
+
+  <!-- ---- HUD ---- -->
+  <div id="hud">
+    <div id="hud-left">
+      <div class="hud-card" id="shards-card">
+        <span class="hud-icon">💎</span>
+        <span id="shard-count">0</span>
+        <span class="hud-label">Shards</span>
+      </div>
+      <div class="hud-card" id="mood-card">
+        <span class="hud-icon" id="mood-icon">🎵</span>
+        <span id="mood-text">Awaiting music…</span>
+      </div>
+    </div>
+    <div id="hud-right">
+      <div class="hud-card" id="timer-card" style="display:none">
+        <span class="hud-icon">🎭</span>
+        <span id="timer-text">0:00</span>
+      </div>
+      <button class="hud-btn" onclick="openShop()">🏪 Shop</button>
+      <button class="hud-btn" onclick="goToStartScreen()">🏠 Menu</button>
+    </div>
+  </div>
+  <!-- ---- end HUD ---- -->
+
+  <!-- Patron speech bubbles injected here by JS -->
+  <div id="patron-container"></div>
+
+  <!-- ---- Clap / Performance End Overlay ---- -->
+  <div id="clap-overlay" style="display:none">
+    <div class="overlay-glass">
+      <div id="clap-animation" class="clap-hands"></div>
+      <h2>🎭 Set Complete!</h2>
+      <div id="perf-details">
+        <div class="perf-row"><span>Performance Score</span><span id="perf-score-val">--</span></div>
+        <div class="perf-row"><span>Notes Played</span><span id="perf-notes-val">0</span></div>
+        <div class="perf-row"><span>Patrons Healed</span><span id="perf-healed-val">0</span></div>
+        <div class="perf-row highlight"><span>Dream Shards Earned</span><span id="perf-shards-val">+0 💎</span></div>
+      </div>
+      <div class="overlay-buttons">
+        <button class="btn-primary" onclick="continueAfterSet()">🎵 Play Another Set</button>
+        <button class="btn-secondary" onclick="openShop()">🏪 Visit Dream Shop</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ---- Dream Shop Panel ---- -->
+  <div id="shop-panel" style="display:none">
+    <div class="overlay-glass shop-glass">
+      <div class="shop-header">
+        <h2>✨ Dream Shop</h2>
+        <div class="shop-balance">Balance: <span id="shop-shard-count">0</span> 💎</div>
+      </div>
+      <div id="shop-items-grid"></div>
+      <button class="btn-secondary" onclick="closeShop()">Close Shop</button>
+    </div>
+  </div>
+
+  <!-- ---- Lucid Dream Mode Panel ---- -->
+  <div id="lucid-panel" style="display:none">
+    <div class="overlay-glass lucid-glass">
+      <div class="lucid-icon">🌙</div>
+      <h2>Lucid Dream Mode</h2>
+      <p id="lucid-intro">After countless sets, you've pierced the veil of the dream…</p>
+      <p id="lucid-story-text" class="lucid-story"></p>
+      <div id="lucid-choices"></div>
+      <button class="btn-primary" onclick="closeLucidPanel()">Continue Playing</button>
+    </div>
+  </div>
+
+  <!-- ---- Virtual Piano Keyboard ---- -->
+  <div id="virtual-keyboard" style="display:none">
+    <div class="keyboard-info">
+      A S D F G H J K L ; → white keys &nbsp;|&nbsp; W E T Y U O P → black keys
+    </div>
+    <div id="keyboard-keys" class="keyboard-container"></div>
+    <div class="keyboard-controls">
+      <button onclick="shiftOctave(-1)" class="octave-btn">◀ Oct−</button>
+      <span id="octave-display">Octave: 4</span>
+      <button onclick="shiftOctave(1)" class="octave-btn">Oct+ ▶</button>
+    </div>
+  </div>
+  <!-- ---- end Virtual Keyboard ---- -->
+
+</div><!-- end #game-container -->
+
+<script src="app.js"></script>
+</body>
+</html>

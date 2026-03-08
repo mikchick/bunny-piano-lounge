@@ -1,0 +1,453 @@
+/* ============================================================
+   BUNNY'S DREAMWEAVER LOUNGE — stylesheet
+   Dark dreamy aesthetic: deep purples, neons, soft glows
+   ============================================================ */
+
+/* Google Fonts — loaded inline for self-contained build */
+@import url('https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=Rajdhani:wght@300;400;600&display=swap');
+
+/* ---- Reset ---- */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --c-bg:       #080814;
+  --c-deep:     #0d0820;
+  --c-purple:   #2a0a4e;
+  --c-violet:   #5a1a8e;
+  --c-pink:     #ff69b4;
+  --c-pink-lt:  #ffb3d9;
+  --c-gold:     #ffd700;
+  --c-neon-b:   #00c8ff;
+  --c-neon-p:   #c040ff;
+  --c-text:     #e8d8ff;
+  --c-text-dim: #8870aa;
+  --radius:     12px;
+  --glow-pink:  0 0 14px rgba(255,105,180,0.7);
+  --glow-blue:  0 0 14px rgba(0,200,255,0.6);
+  --glow-gold:  0 0 12px rgba(255,215,0,0.5);
+  --font-head:  'Cinzel Decorative', serif;
+  --font-body:  'Rajdhani', sans-serif;
+}
+
+html, body {
+  width: 100%; height: 100%;
+  overflow: hidden;
+  background: var(--c-bg);
+  color: var(--c-text);
+  font-family: var(--font-body);
+  font-size: 16px;
+}
+
+/* ============================================================
+   START SCREEN
+   ============================================================ */
+#start-screen {
+  position: fixed; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(ellipse at 50% 30%, #1a0535 0%, #080814 70%);
+  z-index: 200;
+}
+
+.start-glass {
+  background: rgba(255,255,255,0.04);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(180,100,255,0.25);
+  border-radius: 24px;
+  padding: 40px 48px;
+  max-width: 560px;
+  width: 90%;
+  text-align: center;
+  box-shadow: 0 0 60px rgba(160,60,255,0.2), inset 0 1px 0 rgba(255,255,255,0.07);
+}
+
+.bunny-art { margin-bottom: 12px; }
+.bunny-art svg { filter: drop-shadow(0 0 8px rgba(255,150,220,0.5)); }
+
+.start-glass h1 {
+  font-family: var(--font-head);
+  font-size: clamp(18px, 4vw, 26px);
+  color: var(--c-pink-lt);
+  text-shadow: 0 0 20px rgba(255,140,200,0.6);
+  margin-bottom: 6px;
+}
+
+.tagline {
+  color: var(--c-text-dim);
+  font-size: 14px;
+  letter-spacing: 1px;
+  margin-bottom: 20px;
+  font-style: italic;
+}
+
+/* Mood hints grid */
+.mood-hints {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 24px;
+  text-align: left;
+}
+.mood-hint {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.07);
+  border-radius: 8px;
+  padding: 7px 10px;
+  font-size: 12px;
+  color: var(--c-text-dim);
+  display: flex; align-items: flex-start; gap: 6px;
+}
+.hint-icon { font-size: 14px; flex-shrink: 0; }
+
+/* Buttons */
+.start-buttons { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-bottom: 14px; }
+
+.btn-primary, .btn-secondary {
+  padding: 10px 22px;
+  border: none; cursor: pointer;
+  border-radius: var(--radius);
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  transition: transform .15s, box-shadow .15s;
+}
+.btn-primary {
+  background: linear-gradient(135deg, #a020f0, #ff69b4);
+  color: white;
+  box-shadow: var(--glow-pink);
+}
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 0 22px rgba(255,100,180,0.8); }
+.btn-secondary {
+  background: rgba(255,255,255,0.06);
+  color: var(--c-text);
+  border: 1px solid rgba(200,150,255,0.3);
+}
+.btn-secondary:hover { background: rgba(255,255,255,0.1); transform: translateY(-1px); }
+
+.midi-status {
+  font-size: 13px; color: var(--c-neon-b);
+  min-height: 18px;
+  margin-bottom: 6px;
+}
+.browser-note { font-size: 11px; color: var(--c-text-dim); margin-bottom: 6px; }
+.saved-shards { font-size: 12px; color: var(--c-gold); }
+
+/* ============================================================
+   GAME CONTAINER & CANVAS
+   ============================================================ */
+#game-container { position: fixed; inset: 0; }
+#game-canvas    { display: block; width: 100%; height: 100%; }
+
+/* ============================================================
+   HUD
+   ============================================================ */
+#hud {
+  position: fixed; top: 0; left: 0; right: 0;
+  display: flex; justify-content: space-between; align-items: flex-start;
+  padding: 12px 16px;
+  pointer-events: none;
+  z-index: 50;
+}
+#hud-left, #hud-right { display: flex; gap: 8px; align-items: flex-start; }
+#hud-right { pointer-events: all; }
+
+.hud-card {
+  background: rgba(10,5,30,0.7);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(180,100,255,0.2);
+  border-radius: 10px;
+  padding: 6px 12px;
+  display: flex; align-items: center; gap: 6px;
+  font-size: 13px; font-weight: 600;
+  color: var(--c-text);
+  white-space: nowrap;
+}
+.hud-icon { font-size: 15px; }
+.hud-label { font-size: 11px; color: var(--c-text-dim); }
+#shard-count { color: var(--c-gold); font-size: 16px; }
+
+.hud-btn {
+  background: rgba(10,5,30,0.7);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(180,100,255,0.25);
+  border-radius: 10px;
+  padding: 6px 12px;
+  color: var(--c-text);
+  font-family: var(--font-body);
+  font-size: 12px;
+  cursor: pointer;
+  transition: border-color .2s, background .2s;
+}
+.hud-btn:hover { border-color: var(--c-pink); background: rgba(255,100,180,0.12); }
+
+/* ============================================================
+   PATRON SPEECH BUBBLES
+   ============================================================ */
+#patron-container {
+  position: fixed; inset: 0;
+  pointer-events: none;
+  z-index: 60;
+}
+
+.speech-bubble {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  background: rgba(10, 4, 28, 0.88);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(200,130,255,0.35);
+  border-radius: 12px;
+  padding: 8px 12px;
+  max-width: 200px;
+  font-size: 12px;
+  color: var(--c-text);
+  line-height: 1.4;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .4s ease;
+  white-space: normal;
+}
+.speech-bubble::after {
+  content: '';
+  position: absolute;
+  bottom: -7px; left: 50%;
+  transform: translateX(-50%);
+  border: 7px solid transparent;
+  border-top-color: rgba(200,130,255,0.35);
+}
+.speech-bubble.visible  { opacity: 1; }
+.speech-bubble.healed   { border-color: rgba(100,255,150,0.5); color: #a0ffb0; }
+
+/* Healing flash animation on patron */
+@keyframes healFlash {
+  0%   { filter: brightness(1); }
+  50%  { filter: brightness(2.5) saturate(2); }
+  100% { filter: brightness(1); }
+}
+.heal-flash { animation: healFlash .6s ease; }
+
+/* ============================================================
+   OVERLAYS — shared glass style
+   ============================================================ */
+#clap-overlay, #shop-panel, #lucid-panel {
+  position: fixed; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(0,0,0,0.6);
+  backdrop-filter: blur(4px);
+  z-index: 100;
+}
+
+.overlay-glass {
+  background: rgba(14, 6, 36, 0.92);
+  border: 1px solid rgba(200,130,255,0.3);
+  border-radius: 20px;
+  padding: 36px 44px;
+  max-width: 480px;
+  width: 90%;
+  text-align: center;
+  box-shadow: 0 0 50px rgba(160,60,255,0.2);
+}
+.overlay-glass h2 {
+  font-family: var(--font-head);
+  font-size: 22px;
+  color: var(--c-pink-lt);
+  margin-bottom: 20px;
+}
+
+/* Clap animation */
+.clap-hands {
+  font-size: 32px;
+  letter-spacing: 6px;
+  margin-bottom: 12px;
+  animation: clapBounce .5s ease infinite alternate;
+}
+@keyframes clapBounce {
+  0%   { transform: scale(1);    letter-spacing: 6px; }
+  100% { transform: scale(1.1);  letter-spacing: 14px; }
+}
+
+.perf-row {
+  display: flex; justify-content: space-between;
+  padding: 7px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+  font-size: 14px;
+}
+.perf-row.highlight { color: var(--c-gold); font-weight: 700; font-size: 15px; }
+.perf-row span:last-child { color: var(--c-neon-b); font-weight: 700; }
+.perf-row.highlight span:last-child { color: var(--c-gold); }
+
+.overlay-buttons { display: flex; gap: 10px; justify-content: center; margin-top: 20px; flex-wrap: wrap; }
+
+/* ============================================================
+   SHOP
+   ============================================================ */
+.shop-glass { max-width: 560px; }
+.shop-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+.shop-header h2 { margin-bottom: 0; }
+.shop-balance { font-size: 15px; color: var(--c-gold); font-weight: 700; }
+
+#shop-items-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  max-height: 320px; overflow-y: auto;
+  margin-bottom: 16px;
+}
+.shop-item {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(200,130,255,0.2);
+  border-radius: 10px;
+  padding: 12px;
+  cursor: pointer;
+  transition: border-color .2s, background .2s;
+  text-align: left;
+}
+.shop-item:hover:not(.owned):not(.cant-afford) {
+  border-color: var(--c-pink);
+  background: rgba(255,100,180,0.08);
+}
+.shop-item.owned  { border-color: rgba(100,255,150,0.4); opacity: 0.7; cursor: default; }
+.shop-item.cant-afford { opacity: 0.45; cursor: not-allowed; }
+.shop-item-name   { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+.shop-item-desc   { font-size: 11px; color: var(--c-text-dim); margin-bottom: 6px; }
+.shop-item-cost   { font-size: 13px; color: var(--c-gold); }
+.shop-item-owned  { font-size: 11px; color: #80ff90; }
+
+/* ============================================================
+   LUCID DREAM PANEL
+   ============================================================ */
+.lucid-glass { max-width: 500px; }
+.lucid-icon  { font-size: 44px; margin-bottom: 8px; }
+.lucid-story {
+  font-size: 13px; line-height: 1.7;
+  color: var(--c-text-dim);
+  border-left: 2px solid var(--c-neon-p);
+  padding-left: 14px;
+  margin: 16px 0;
+  text-align: left;
+}
+#lucid-choices { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+.lucid-choice {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(200,130,255,0.2);
+  border-radius: 8px;
+  padding: 10px 14px;
+  cursor: pointer;
+  font-size: 13px;
+  text-align: left;
+  transition: border-color .2s, background .2s;
+}
+.lucid-choice:hover { border-color: var(--c-neon-p); background: rgba(192,64,255,0.1); }
+
+/* ============================================================
+   VIRTUAL KEYBOARD
+   ============================================================ */
+#virtual-keyboard {
+  position: fixed; bottom: 0; left: 0; right: 0;
+  background: rgba(8, 4, 20, 0.92);
+  backdrop-filter: blur(12px);
+  border-top: 1px solid rgba(180,100,255,0.25);
+  padding: 10px 14px 12px;
+  z-index: 70;
+  text-align: center;
+}
+.keyboard-info {
+  font-size: 11px; color: var(--c-text-dim);
+  margin-bottom: 8px; letter-spacing: 0.5px;
+}
+.keyboard-container {
+  display: flex;
+  justify-content: center;
+  position: relative;
+  height: 72px;
+  margin-bottom: 6px;
+}
+.piano-key {
+  position: relative;
+  cursor: pointer;
+  user-select: none;
+  transition: background .06s;
+  border-radius: 0 0 5px 5px;
+}
+.white-key {
+  width: 38px; height: 72px;
+  background: #e8deff;
+  border: 1px solid #9070bb;
+  border-top: 2px solid #c0a0e0;
+  margin: 0 1px;
+  box-shadow: inset 0 -4px 6px rgba(0,0,0,0.2);
+  z-index: 1;
+}
+.white-key:hover, .white-key.active {
+  background: #ffb3d9;
+  box-shadow: 0 0 10px rgba(255,130,200,0.6);
+}
+.black-key {
+  position: absolute;
+  width: 24px; height: 44px;
+  background: linear-gradient(180deg, #1a0a2e, #0a0520);
+  border: 1px solid #5a1a8e;
+  border-radius: 0 0 4px 4px;
+  z-index: 2;
+  box-shadow: 2px 4px 6px rgba(0,0,0,0.5);
+}
+.black-key:hover, .black-key.active {
+  background: linear-gradient(180deg, #c040ff, #8020c0);
+  box-shadow: 0 0 12px rgba(180,50,255,0.7);
+}
+.key-label {
+  position: absolute;
+  bottom: 5px; left: 50%;
+  transform: translateX(-50%);
+  font-size: 9px; color: rgba(0,0,0,0.35);
+  pointer-events: none;
+  font-family: monospace;
+}
+.black-key .key-label { color: rgba(255,255,255,0.35); bottom: 4px; }
+
+.keyboard-controls {
+  display: flex; align-items: center; gap: 10px;
+  justify-content: center;
+  font-size: 12px; color: var(--c-text-dim);
+}
+.octave-btn {
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(180,100,255,0.2);
+  border-radius: 6px;
+  padding: 3px 8px;
+  color: var(--c-text);
+  font-size: 11px;
+  cursor: pointer;
+}
+.octave-btn:hover { background: rgba(180,100,255,0.15); }
+
+/* ============================================================
+   UTILITY ANIMATIONS
+   ============================================================ */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.fade-in { animation: fadeIn .4s ease forwards; }
+
+@keyframes shimmer {
+  0%, 100% { opacity: 0.7; }
+  50%       { opacity: 1; }
+}
+
+/* Shard pop when earned */
+@keyframes shardPop {
+  0%   { transform: scale(1); color: var(--c-gold); }
+  50%  { transform: scale(1.5); color: #fff; text-shadow: var(--glow-gold); }
+  100% { transform: scale(1); }
+}
+.shard-pop { animation: shardPop .4s ease; }
+
+/* Mood card color variants */
+#mood-card.mood-happy       { border-color: rgba(255,215,0,0.4);   background: rgba(255,215,0,0.08); }
+#mood-card.mood-melancholic { border-color: rgba(0,150,255,0.4);   background: rgba(0,100,200,0.08); }
+#mood-card.mood-energetic   { border-color: rgba(255,200,0,0.5);   background: rgba(255,200,0,0.08); }
+#mood-card.mood-atonal      { border-color: rgba(180,0,255,0.5);   background: rgba(130,0,200,0.1);  }
+#mood-card.mood-neutral     { border-color: rgba(180,100,255,0.2); background: transparent; }
+
+/* Scrollbar — dark dreamy style */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: rgba(255,255,255,0.02); }
+::-webkit-scrollbar-thumb { background: rgba(180,100,255,0.3); border-radius: 3px; }
